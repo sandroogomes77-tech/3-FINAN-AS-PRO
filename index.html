@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanças PRO - Elite System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --dourado: #b89352;
+            --dourado-brilhante: #eec25e;
+            --verde-glacial: #00f5d4;
+            --verde-petroleo: #052631;
+            --fundo-clean: #f0f4f5;
+            --branco: #ffffff;
+            --texto-escuro: #052631;
+        }
+
+        /* --- TELA DE ABERTURA (SPLASH SCREEN) --- */
+        #splash-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--verde-petroleo);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease;
+        }
+
+        .splash-book {
+            font-size: 10rem;
+            color: var(--dourado);
+            filter: drop-shadow(0 0 20px rgba(184, 147, 82, 0.4));
+            animation: openBookAction 2s ease-out forwards;
+        }
+
+        @keyframes openBookAction {
+            0% { transform: scale(0.5) rotateY(90deg); opacity: 0; }
+            100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+        }
+
+        .splash-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            color: var(--branco);
+            margin-top: 20px;
+            animation: fadeInText 2s ease-in forwards;
+            opacity: 0;
+        }
+
+        .splash-logo span { color: var(--dourado); }
+
+        .footer-brand {
+            position: absolute;
+            bottom: 40px;
+            color: var(--dourado);
+            font-weight: 800;
+            letter-spacing: 3px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeInText 1s ease-in forwards 1.5s;
+        }
+
+        @keyframes fadeInText {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- ESTRUTURA DO APP --- */
+        #main-app {
+            display: none;
+            opacity: 0;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            transition: opacity 1s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(rgba(240, 244, 245, 0.92), rgba(240, 244, 245, 0.92)), 
+                        url('https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1000');
+            background-size: cover;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 15px;
+            min-height: 100vh;
+        }
+
+        /* LOGO RECUPERADA */
+        .header-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            height: 110px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .anel-dourado {
+            position: absolute;
+            width: 98%;
+            height: 85px;
+            border: 2px solid var(--dourado);
+            border-radius: 60px;
+            opacity: 0.4;
+        }
+
+        .logo-main {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            gap: 10px;
+            font-style: italic;
+            z-index: 1;
+        }
+
+        .logo-main .financas { color: var(--dourado); }
+        .logo-main .pro { color: var(--texto-escuro); border-left: 3px solid var(--verde-petroleo); padding-left: 10px; }
+
+        /* CARDS DE VALORES RECUPERADOS */
+        .topo-container {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .tag-card {
+            background: var(--branco);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e0e7e9;
+        }
+
+        .bar-fill {
+            position: absolute;
+            left: 0; top: 0; height: 100%; width: 0%;
+            background-color: var(--verde-glacial);
+            opacity: 0.2;
+            transition: width 1.2s ease-in-out;
+        }
+
+        .label-text { font-size: 0.8rem; color: #556b72; z-index: 1; font-weight: 800; }
+        .value-text { font-size: 1.5rem; color: var(--texto-escuro); z-index: 1; font-weight: 900; }
+
+        /* PAINEL PRINCIPAL RECUPERADO */
+        .main-card {
+            background: var(--branco);
+            width: 100%;
+            max-width: 420px;
+            border-radius: 15px;
+            padding: 30px;
+            box-sizing: border-box;
+            box-shadow: 0 15px 40px rgba(10, 61, 74, 0.1);
+            border: 1px solid #e0e7e9;
+        }
+
+        .btn-tipo {
+            flex: 1; padding: 14px;
+            border: 1px solid #d1d9db;
+            border-radius: 8px; font-weight: 700;
+            background: #f8fbfc; cursor: pointer;
+            text-transform: uppercase; font-size: 0.75rem;
+        }
+
+        .btn-tipo.active {
+            background: var(--verde-petroleo);
+            color: var(--verde-glacial);
+            border-color: var(--verde-petroleo);
+        }
+
+        input {
+            width: 100%; padding: 15px; margin: 12px 0;
+            border-radius: 8px; border: 1px solid #d1d9db;
+            box-sizing: border-box; font-size: 1rem; font-weight: 600;
+        }
+
+        .btn-submit { 
+            background: var(--verde-petroleo); 
+            color: var(--branco); width: 100%; 
+            padding: 18px; border: 1px solid var(--dourado);
+            border-radius: 8px; font-weight: 800;
+            cursor: pointer; text-transform: uppercase;
+        }
+
+        .list-box {
+            max-height: 180px; overflow-y: auto;
+            margin-top: 15px; border-top: 1px solid #e0e7e9;
+        }
+
+        .list-item {
+            display: flex; justify-content: space-between;
+            padding: 12px 5px; border-bottom: 1px solid #f0f4f5;
+            font-size: 0.9rem; font-weight: 700;
+        }
+
+        .btn-reset-ui {
+            background: none; border: 2px solid var(--verde-petroleo);
+            color: var(--verde-petroleo); width: 100%;
+            margin-top: 20px; padding: 12px; font-size: 0.8rem;
+            border-radius: 6px; font-weight: 800; cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-wpp {
+            background-color: #128c7e; color: #fff;
+            padding: 20px; border-radius: 10px;
+            text-decoration: none; font-weight: 800;
+            text-align: center; width: 100%; max-width: 420px;
+            margin-top: 25px; display: block; box-sizing: border-box;
+            text-transform: uppercase;
+        }
+
+        #modalReset {
+            display: none; position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 61, 74, 0.8);
+            z-index: 100; justify-content: center; align-items: center;
+        }
+
+        .modal-content {
+            background: var(--branco); padding: 35px;
+            border-radius: 20px; text-align: center;
+            max-width: 320px; border: 2px solid var(--dourado);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="splash-book">
+            <i class="fas fa-book-open"></i>
+        </div>
+        <div class="splash-logo">
+            <span>FINANÇAS</span> PRO
+        </div>
+        <div class="footer-brand">
+            PRODUZIDO E DISTRIBUÍDO POR PANTHE
+        </div>
+    </div>
+
+    <div id="main-app">
+        <div class="header-container">
+            <div class="anel-dourado"></div>
+            <div class="logo-main">
+                <span class="financas">FINANÇAS</span><span class="pro">PRO</span>
+            </div>
+        </div>
+
+        <div class="topo-container">
+            <div class="tag-card">
+                <div id="bar-in" class="bar-fill"></div>
+                <span class="label-text">ENTRADAS</span>
+                <span id="txt-in" class="value-text">R$ 0,00</span>
+            </div>
+            <div class="tag-card">
+                <div id="bar-out" class="bar-fill"></div>
+                <span class="label-text">GASTOS</span>
+                <span id="txt-out" class="value-text">R$ 0,00</span>
+            </div>
+            <div class="tag-card" style="border: 2px solid var(--dourado);">
+                <div id="bar-bal" class="bar-fill" style="opacity: 0.4;"></div>
+                <span class="label-text">DISPONÍVEL</span>
+                <span id="txt-bal" class="value-text">R$ 0,00</span>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <button id="btn-in" class="btn-tipo active" onclick="setTipo('entrada')">Receita</button>
+                <button id="btn-out" class="btn-tipo" onclick="setTipo('saida')">Despesa</button>
+            </div>
+            <input type="text" id="desc" placeholder="DESCRIÇÃO (Ex: Salário)">
+            <input type="number" id="valor" placeholder="VALOR R$">
+            <button class="btn-submit" onclick="adicionar()">Efetuar Registro</button>
+
+            <div id="lista" class="list-box"></div>
+            <button class="btn-reset-ui" onclick="abrirModal()">Limpar Sistema</button>
+        </div>
+
+        <a href="#" class="btn-wpp" onclick="enviarWpp()">Relatório WhatsApp</a>
+    </div>
+
+    <div id="modalReset">
+        <div class="modal-content">
+            <h3 style="margin-top:0">ZERAR DADOS?</h3>
+            <button class="btn-submit" onclick="limparConfirmado()">CONFIRMAR</button>
+            <button class="btn-reset-ui" style="border:none;" onclick="fecharModal()">CANCELAR</button>
+        </div>
+    </div>
+
+    <script>
+        // Transição de Abertura
+        window.onload = function() {
+            setTimeout(function() {
+                const splash = document.getElementById('splash-screen');
+                const app = document.getElementById('main-app');
+                splash.style.opacity = '0';
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    app.style.display = 'flex';
+                    setTimeout(() => { app.style.opacity = '1'; }, 50);
+                }, 800);
+            }, 3000);
+        };
+
+        // Lógica do App
+        let entradas = 0, saidas = 0, tipoAtivo = 'entrada', historico = [];
+
+        function setTipo(t) {
+            tipoAtivo = t;
+            document.getElementById('btn-in').classList.toggle('active', t === 'entrada');
+            document.getElementById('btn-out').classList.toggle('active', t === 'saida');
+        }
+
+        function adicionar() {
+            const d = document.getElementById('desc').value;
+            const v = parseFloat(document.getElementById('valor').value);
+            if (!d || !v || v <= 0) return;
+            if (tipoAtivo === 'entrada') entradas += v; else saidas += v;
+            historico.unshift({d, v, tipoAtivo});
+            atualizarUI();
+            document.getElementById('desc').value = '';
+            document.getElementById('valor').value = '';
+        }
+
+        function atualizarUI() {
+            const sobra = entradas - saidas;
+            document.getElementById('txt-in').innerText = `R$ ${entradas.toFixed(2)}`;
+            document.getElementById('txt-out').innerText = `R$ ${saidas.toFixed(2)}`;
+            document.getElementById('txt-bal').innerText = `R$ ${sobra.toFixed(2)}`;
+            const max = Math.max(entradas, saidas, Math.abs(sobra)) || 1;
+            document.getElementById('bar-in').style.width = (entradas/max*100) + "%";
+            document.getElementById('bar-out').style.width = (saidas/max*100) + "%";
+            document.getElementById('bar-bal').style.width = (Math.max(0, sobra)/max*100) + "%";
+            const l = document.getElementById('lista');
+            l.innerHTML = '';
+            historico.forEach(i => {
+                const cor = i.tipoAtivo === 'entrada' ? '#2d6a4f' : '#778e96';
+                l.innerHTML += `<div class="list-item"><span>${i.d.toUpperCase()}</span><span style="color:${cor}">R$ ${i.v.toFixed(2)}</span></div>`;
+            });
+        }
+
+        function abrirModal() { document.getElementById('modalReset').style.display = 'flex'; }
+        function fecharModal() { document.getElementById('modalReset').style.display = 'none'; }
+        function limparConfirmado() {
+            entradas = 0; saidas = 0; historico = [];
+            atualizarUI();
+            fecharModal();
+        }
+
+        function enviarWpp() {
+            if(historico.length === 0) return;
+            let res = "*RELATÓRIO FINANÇAS PRO*%0A";
+            historico.forEach(h => res += `${h.d.toUpperCase()}: R$ ${h.v.toFixed(2)}%0A`);
+            res += "%0A*SALDO LÍQUIDO: R$ " + (entradas-saidas).toFixed(2) + "*";
+            window.open(`https://wa.me/?text=${res}`);
+        }
+    </script>
+</body>
+</html>
